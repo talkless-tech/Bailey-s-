@@ -69,6 +69,20 @@ each message id once and drops non-`notify`/stale messages. In
 multi-process bots, back the claim with shared atomic storage — memory
 only dedupes within one process.
 
+### All message types + prompts (1.2.0)
+
+Builders/senders: `sendList`, `sendSingleSelect`, `sendInteractive`,
+`sendLiveLocation`, `sendEvent`, `sendAlbum`, `sendStickerPack`,
+`sendChannelMessage` (plus existing buttons/poll/media/status/channel helpers).
+Core `sendMessage` also accepts `listMessage`, `liveLocationMessage`,
+`eventMessage`, `albumMessage`, `stickerPackMessage`, `orderMessage`,
+`interactiveMessage`, `buttonsMessage`, `templateMessage` content directly.
+Incoming: `parsePromptResponse(msg)` reads button/list/interactive/template
+taps; `normalizeIncomingMessage(msg)` gives one `{kind, text, media, prompt,
+protocol, reaction, poll, location}` shape for every type incl. edits,
+deletes, reactions and poll updates. Note: WhatsApp may not render
+interactive/list prompts on every account (esp. iPhone) — keep a text fallback.
+
 More helpers: buttons (`sendButtons`, `sendLegacyButtons`, `parseButtonResponse`),
 privacy/blocklist, profile, group admin, polls, ephemeral messages, vCards,
 JSON store save/load. Optional TALKLESS channel follow is opt-in only

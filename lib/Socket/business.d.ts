@@ -23,6 +23,7 @@ export declare const makeBusinessSocket: (config: SocketConfig) => {
     getPrivacyTokens: (jids: string[]) => Promise<any>;
     assertSessions: (jids: string[], force: boolean) => Promise<boolean>;
     relayMessage: (jid: string, message: import("../index.js").proto.IMessage, { messageId: msgId, participant, additionalAttributes, additionalNodes, useUserDevicesCache, useCachedGroupMetadata, statusJidList }: import("../index.js").MessageRelayOptions) => Promise<string>;
+    sentMessageIds: Set<string>;
     sendReceipt: (jid: string, participant: string | undefined, messageIds: string[], type: import("../index.js").MessageReceiptType) => Promise<void>;
     sendReceipts: (keys: import("../index.js").WAMessageKey[], type: import("../index.js").MessageReceiptType) => Promise<void>;
     readMessages: (keys: import("../index.js").WAMessageKey[]) => Promise<void>;
@@ -96,6 +97,21 @@ export declare const makeBusinessSocket: (config: SocketConfig) => {
     processingMutex: {
         mutex<T>(code: () => Promise<T> | T): Promise<T>;
     };
+    updatePrivacySettings: (settings: {
+        last?: import("../index.js").WAPrivacyValue;
+        online?: import("../index.js").WAPrivacyOnlineValue;
+        readreceipts?: import("../index.js").WAReadReceiptsValue;
+        groupadd?: import("../index.js").WAPrivacyGroupAddValue;
+        status?: import("../index.js").WAPrivacyValue;
+        profile?: import("../index.js").WAPrivacyValue;
+        messages?: import("../index.js").WAPrivacyMessagesValue;
+        calladd?: import("../index.js").WAPrivacyCallValue;
+    }) => Promise<{
+        [_: string]: string;
+    }>;
+    createCallLink: (type: "audio" | "video", event?: {
+        startTime: number;
+    }, timeoutMs?: number) => Promise<string | undefined>;
     upsertMessage: (msg: import("../index.js").WAMessage, type: import("../index.js").MessageUpsertType) => Promise<void>;
     appPatch: (patchCreate: import("../index.js").WAPatchCreate) => Promise<void>;
     sendPresenceUpdate: (type: import("../index.js").WAPresence, toJid?: string) => Promise<void>;

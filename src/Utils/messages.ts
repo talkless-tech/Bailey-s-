@@ -538,6 +538,26 @@ export const generateWAMessageContent = async (
 		m.buttonsMessage = WAProto.Message.ButtonsMessage.fromObject((message as any).buttonsMessage)
 	} else if ('templateMessage' in message) {
 		m.templateMessage = WAProto.Message.TemplateMessage.fromObject((message as any).templateMessage)
+	} else if ('listMessage' in message) {
+		m.listMessage = WAProto.Message.ListMessage.fromObject((message as any).listMessage)
+	} else if ('liveLocationMessage' in message) {
+		m.liveLocationMessage = WAProto.Message.LiveLocationMessage.fromObject((message as any).liveLocationMessage)
+	} else if ('eventMessage' in message) {
+		m.eventMessage = WAProto.Message.EventMessage.fromObject((message as any).eventMessage)
+	} else if ('albumMessage' in message) {
+		m.albumMessage = WAProto.Message.AlbumMessage.fromObject((message as any).albumMessage)
+	} else if ('stickerPackMessage' in message) {
+		m.stickerPackMessage = WAProto.Message.StickerPackMessage.fromObject((message as any).stickerPackMessage)
+	} else if ('orderMessage' in message) {
+		m.orderMessage = WAProto.Message.OrderMessage.fromObject((message as any).orderMessage)
+	} else if ('interactiveResponseMessage' in message) {
+		m.interactiveResponseMessage = WAProto.Message.InteractiveResponseMessage.fromObject(
+			(message as any).interactiveResponseMessage
+		)
+	} else if ('newsletterAdminInviteMessage' in message) {
+		m.newsletterAdminInviteMessage = WAProto.Message.NewsletterAdminInviteMessage.fromObject(
+			(message as any).newsletterAdminInviteMessage
+		)
 	} else if ('sharePhoneNumber' in message) {
 		m.protocolMessage = {
 			type: proto.Message.ProtocolMessage.Type.SHARE_PHONE_NUMBER

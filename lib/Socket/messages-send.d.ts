@@ -81,6 +81,21 @@ export declare const makeMessagesSocket: (config: SocketConfig) => {
     processingMutex: {
         mutex<T>(code: () => Promise<T> | T): Promise<T>;
     };
+    updatePrivacySettings: (settings: {
+        last?: import("../Types/index.js").WAPrivacyValue;
+        online?: import("../Types/index.js").WAPrivacyOnlineValue;
+        readreceipts?: import("../Types/index.js").WAReadReceiptsValue;
+        groupadd?: import("../Types/index.js").WAPrivacyGroupAddValue;
+        status?: import("../Types/index.js").WAPrivacyValue;
+        profile?: import("../Types/index.js").WAPrivacyValue;
+        messages?: import("../Types/index.js").WAPrivacyMessagesValue;
+        calladd?: import("../Types/index.js").WAPrivacyCallValue;
+    }) => Promise<{
+        [_: string]: string;
+    }>;
+    createCallLink: (type: "audio" | "video", event?: {
+        startTime: number;
+    }, timeoutMs?: number) => Promise<string | undefined>;
     upsertMessage: (msg: import("../Types/index.js").WAMessage, type: import("../Types/index.js").MessageUpsertType) => Promise<void>;
     appPatch: (patchCreate: import("../Types/index.js").WAPatchCreate) => Promise<void>;
     sendPresenceUpdate: (type: import("../Types/index.js").WAPresence, toJid?: string) => Promise<void>;

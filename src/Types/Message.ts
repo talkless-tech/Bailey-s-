@@ -244,6 +244,17 @@ export type AnyRegularMessageContent = (
 	  }
 	| SharePhoneNumber
 	| RequestPhoneNumber
+	| { interactiveMessage: proto.Message.IInteractiveMessage }
+	| { buttonsMessage: proto.Message.IButtonsMessage }
+	| { templateMessage: proto.Message.ITemplateMessage }
+	| { listMessage: proto.Message.IListMessage }
+	| { liveLocationMessage: proto.Message.ILiveLocationMessage }
+	| { eventMessage: proto.Message.IEventMessage }
+	| { albumMessage: proto.Message.IAlbumMessage }
+	| { stickerPackMessage: proto.Message.IStickerPackMessage }
+	| { orderMessage: proto.Message.IOrderMessage }
+	| { interactiveResponseMessage: proto.Message.IInteractiveResponseMessage }
+	| { newsletterAdminInviteMessage: proto.Message.INewsletterAdminInviteMessage }
 ) &
 	ViewOnce
 

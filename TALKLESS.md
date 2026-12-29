@@ -11,4 +11,4 @@ hard-coded actions on your account. Channel follows and group joins only
 happen when your own code calls `followChannel` / `joinGroupByInvite`.
 
 See README.md for helpers, the proven status view/react shape, and
-anti-replay guidance. Version 1.1.0.
+anti-replay guidance. Version 1.2.0 — all message types + prompts: buttons, list, single-select, interactive, live location, event, album, sticker pack, poll updates, channel send, incoming normalization (`normalizeIncomingMessage`, `parsePromptResponse`).
