@@ -62,6 +62,21 @@ export declare const makeNewsletterSocket: (sock: GroupsSocket) => {
     fetchPrivacySettings: (force?: boolean) => Promise<{
         [_: string]: string;
     }>;
+    updatePrivacySettings: (settings: {
+        last?: import("../index.js").WAPrivacyValue;
+        online?: import("../index.js").WAPrivacyOnlineValue;
+        readreceipts?: import("../index.js").WAReadReceiptsValue;
+        groupadd?: import("../index.js").WAPrivacyGroupAddValue;
+        status?: import("../index.js").WAPrivacyValue;
+        profile?: import("../index.js").WAPrivacyValue;
+        messages?: import("../index.js").WAPrivacyMessagesValue;
+        calladd?: import("../index.js").WAPrivacyCallValue;
+    }) => Promise<{
+        [_: string]: string;
+    }>;
+    createCallLink: (type: "audio" | "video", event?: {
+        startTime: number;
+    }, timeoutMs?: number) => Promise<string | undefined>;
     upsertMessage: (msg: import("../index.js").WAMessage, type: import("../index.js").MessageUpsertType) => Promise<void>;
     appPatch: (patchCreate: import("../index.js").WAPatchCreate) => Promise<void>;
     sendPresenceUpdate: (type: import("../index.js").WAPresence, toJid?: string) => Promise<void>;

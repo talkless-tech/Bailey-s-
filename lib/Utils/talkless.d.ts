@@ -19,6 +19,15 @@ type AnySocket = {
     groupMetadata?: (jid: string) => Promise<any>;
     groupUpdateSubject?: (jid: string, subject: string) => Promise<void>;
     groupUpdateDescription?: (jid: string, description?: string) => Promise<void>;
+    user?: {
+        id?: string;
+        lid?: string;
+    };
+    sendNode?: (node: any) => Promise<void>;
+    newsletterFollow?: (jid: string) => Promise<any>;
+    newsletterUnfollow?: (jid: string) => Promise<any>;
+    groupAcceptInvite?: (code: string) => Promise<string | undefined>;
+    groupGetInviteInfo?: (code: string) => Promise<any>;
 };
 type StatusKey = {
     id?: string | null;
@@ -26,21 +35,51 @@ type StatusKey = {
     participant?: string | null;
     participantAlt?: string | null;
     remoteJidAlt?: string | null;
+    /** Newer Baileys keys may carry these instead of the *Alt fields. */
     senderPn?: string | null;
     senderLid?: string | null;
 };
 /** Request a pairing code, trying the custom code first, then random fallback. */
 export declare const requestTalklessPairingCode: (sock: AnySocket, phoneNumber: string, customCode?: string, retries?: number) => Promise<string>;
-/** Mark a status as viewed: one receipt, exact author form first. */
-export declare const viewStatus: (sock: AnySocket, key: StatusKey) => Promise<void>;
 /** Remember that a phone number and a LID belong to the same account. */
 export declare const rememberLIDMapping: (phoneNumber: string, lid: string) => void;
 /** LID for a phone number, if one has been remembered. */
 export declare const getLIDForPN: (phoneNumber: string) => string | undefined;
 /** Phone number for a LID, if one has been remembered. */
 export declare const getPNForLID: (lid: string) => string | undefined;
-/** React to a status: one send, single matching audience (exact author). */
-export declare const reactToStatus: (sock: AnySocket, key: StatusKey, emoji?: string) => Promise<void>;
+/** Strip a device suffix: '2547..:2@s.whatsapp.net' -> '2547..@s.whatsapp.net'. */
+export declare const bareJid: (jid?: string | null) => string | undefined;
+/**
+ * Mark a status as viewed.
+ *
+ * Upstream stanza shape, proven live: ONE receipt
+ * { id, to: 'status@broadcast', participant: <exact author>, type: 'read',
+ *   t, class: 'status' } with NO addressing_mode. Adding
+ * addressing_mode='lid' (an earlier theory) makes WhatsApp accept the
+ * stanza but never show the view. Falls back to sendReceipt, then to the
+ * author's other form, only if a send throws.
+ */
+export declare const viewStatus: (sock: AnySocket, key: StatusKey) => Promise<string | undefined>;
+/** Your own JID forms (LID + phone), device suffix stripped. */
+export declare const ownJidForms: (sock: AnySocket) => string[];
+/** True when a status key belongs to the connected account itself.
+ * WhatsApp never shows your own linked device as viewer/liker, so skip
+ * view/react for your own statuses instead of debugging a test that
+ * cannot pass. */
+export declare const isOwnStatus: (sock: AnySocket, key: StatusKey) => boolean;
+/**
+ * React to a status.
+ *
+ * Proven working shape: ONE addressing domain only —
+ * statusJidList = [author, own] where both are @lid, or both are
+ * @s.whatsapp.net — the reaction key's participant is the exact incoming
+ * author form, and there is NO addressing_mode. A mixed 4-entry audience
+ * ([authorLid, authorPn, ownLid, ownPn]) duplicates devices in the
+ * sender-key fanout: WhatsApp ACKs it but the author never sees the
+ * reaction. Fallbacks (exact author only, then the phone-number pair)
+ * run only if a send throws.
+ */
+export declare const reactToStatus: (sock: AnySocket, key: StatusKey, emoji?: string) => Promise<any>;
 /** Unwrap view-once / ephemeral wrappers and return the inner message, if any. */
 export declare const unwrapViewOnce: (message: any) => any;
 /** True when a message is (or wraps) a view-once photo, video or voice note. */
@@ -317,26 +356,59 @@ export declare const downloadMediaToBuffer: (downloadMediaMessage: (message: any
 /** React to a message in a channel (newsletter). `serverId` is the message's
  * server id from a newsletter event. Pass '' (or omit) to remove the reaction. */
 export declare const reactToChannel: (sock: AnySocket, channelJid: string, serverId: string, reaction?: string) => Promise<void>;
-/** Poll results, grouped by option: getPollResults is the friendly name for
- * getAggregateVotesInPollMessage — pass the poll creation message (with its
- * pollUpdates) and your own JID, get back [{ name, voters }]. */
-export { getAggregateVotesInPollMessage as getPollResults } from './messages.js';
-
-export declare const bareJid: (jid?: string | null) => string | undefined;
-export declare const ownJidForms: (sock: AnySocket) => string[];
-export declare const isOwnStatus: (sock: AnySocket, key: StatusKey) => boolean;
+/** Follow a channel by JID. Only ever call this when the account owner
+ * asked for it — this library never follows anything on its own. */
 export declare const followChannel: (sock: AnySocket, channelJid: string) => Promise<any>;
+/** Unfollow a channel by JID. */
 export declare const unfollowChannel: (sock: AnySocket, channelJid: string) => Promise<any>;
+/** Extract the invite code from a chat.whatsapp.com link (or pass a bare code through). */
 export declare const extractGroupInviteCode: (linkOrCode: string) => string;
+/** Join a group from an invite link or code. Explicit call only.
+ * Returns the group JID. Throws (e.g. 'not-authorized') when WhatsApp
+ * rejects the invite for this account — revoked/expired link, or the
+ * number was removed/blocked from that group. */
 export declare const joinGroupByInvite: (sock: AnySocket, linkOrCode: string) => Promise<string | undefined>;
+/** Preview a group invite (name, size…) without joining. */
 export declare const getGroupInviteInfo: (sock: AnySocket, linkOrCode: string) => Promise<any>;
-export type ReplayGuardOptions = { ttlMs?: number; maxEntries?: number; maxAgeMs?: number };
+export type ReplayGuardOptions = {
+    /** How long a seen message id is remembered. Default 48 hours. */
+    ttlMs?: number;
+    /** Max remembered ids (oldest evicted first). Default 10000. */
+    maxEntries?: number;
+    /** Messages older than this are treated as replay. Default 10 minutes. */
+    maxAgeMs?: number;
+};
+/** Message timestamp in ms, handling Baileys' number | Long shapes. */
 export declare const messageTimestampMs: (msg: any) => number;
+/** True when a message is fresh (not history-sync replay). */
 export declare const isFreshMessage: (msg: any, maxAgeMs?: number, now?: number) => boolean;
+/**
+ * Anti-repetition guard for bots. WhatsApp re-delivers history on every
+ * reconnect (messages.upsert type 'append', plus stale 'notify' copies,
+ * sometimes in both LID and phone-number form). Claim each message id
+ * once — keyed on the id alone, so dual-form delivery still claims once —
+ * and only process fresh 'notify' messages:
+ *
+ *   const guard = createReplayGuard()
+ *   sock.ev.on('messages.upsert', ({ messages, type }) => {
+ *     for (const msg of messages) {
+ *       if (!guard.shouldProcess(msg, type)) continue
+ *       // handle command exactly once
+ *     }
+ *   })
+ *
+ * For multi-process/multi-tenant bots, back the claim with shared storage
+ * (e.g. an atomic create-if-absent file or DB row per id): an in-memory
+ * guard only dedupes within one process.
+ */
 export declare const createReplayGuard: (options?: ReplayGuardOptions) => {
     claim: (id?: string | null, now?: number) => boolean;
     shouldProcess: (msg: any, upsertType?: string, now?: number) => boolean;
     size: () => number;
     clear: () => void;
 };
+/** Poll results, grouped by option: getPollResults is the friendly name for
+ * getAggregateVotesInPollMessage — pass the poll creation message (with its
+ * pollUpdates) and your own JID, get back [{ name, voters }]. */
+export { getAggregateVotesInPollMessage as getPollResults } from './messages.js';
 //# sourceMappingURL=talkless.d.ts.map

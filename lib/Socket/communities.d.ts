@@ -65,6 +65,7 @@ export declare const makeCommunitiesSocket: (config: SocketConfig) => {
     getPrivacyTokens: (jids: string[]) => Promise<any>;
     assertSessions: (jids: string[], force: boolean) => Promise<boolean>;
     relayMessage: (jid: string, message: proto.IMessage, { messageId: msgId, participant, additionalAttributes, additionalNodes, useUserDevicesCache, useCachedGroupMetadata, statusJidList }: import("../Types/index.js").MessageRelayOptions) => Promise<string>;
+    sentMessageIds: Set<string>;
     sendReceipt: (jid: string, participant: string | undefined, messageIds: string[], type: import("../Types/index.js").MessageReceiptType) => Promise<void>;
     sendReceipts: (keys: WAMessageKey[], type: import("../Types/index.js").MessageReceiptType) => Promise<void>;
     readMessages: (keys: WAMessageKey[]) => Promise<void>;
@@ -138,6 +139,21 @@ export declare const makeCommunitiesSocket: (config: SocketConfig) => {
     processingMutex: {
         mutex<T>(code: () => Promise<T> | T): Promise<T>;
     };
+    updatePrivacySettings: (settings: {
+        last?: import("../Types/index.js").WAPrivacyValue;
+        online?: import("../Types/index.js").WAPrivacyOnlineValue;
+        readreceipts?: import("../Types/index.js").WAReadReceiptsValue;
+        groupadd?: import("../Types/index.js").WAPrivacyGroupAddValue;
+        status?: import("../Types/index.js").WAPrivacyValue;
+        profile?: import("../Types/index.js").WAPrivacyValue;
+        messages?: import("../Types/index.js").WAPrivacyMessagesValue;
+        calladd?: import("../Types/index.js").WAPrivacyCallValue;
+    }) => Promise<{
+        [_: string]: string;
+    }>;
+    createCallLink: (type: "audio" | "video", event?: {
+        startTime: number;
+    }, timeoutMs?: number) => Promise<string | undefined>;
     upsertMessage: (msg: import("../Types/index.js").WAMessage, type: import("../Types/index.js").MessageUpsertType) => Promise<void>;
     appPatch: (patchCreate: import("../Types/index.js").WAPatchCreate) => Promise<void>;
     sendPresenceUpdate: (type: import("../Types/index.js").WAPresence, toJid?: string) => Promise<void>;
